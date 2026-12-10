@@ -87,7 +87,7 @@ const CATEGORIAS_SUGERIDAS = [
 ];
 
 const campoSelect =
-  "h-9 w-full rounded-md border border-input bg-background px-2 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm";
+  "h-9 rounded-md border border-input bg-background px-2 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm";
 
 /** "2027-05-08" → "08/05/2027", sem passar por fuso horário. */
 function fmtPrazo(iso: string) {
@@ -260,7 +260,7 @@ function Checklist() {
       <div className="flex flex-wrap items-center gap-2">
         <select
           aria-label="Filtrar por situação"
-          className={`${campoSelect} w-auto`}
+          className={campoSelect}
           value={filtroSituacao}
           onChange={(e) => setFiltroSituacao(e.target.value as typeof filtroSituacao)}
         >
@@ -274,7 +274,7 @@ function Checklist() {
         </select>
         <select
           aria-label="Filtrar por responsável"
-          className={`${campoSelect} w-auto`}
+          className={campoSelect}
           value={filtroPessoa}
           onChange={(e) => setFiltroPessoa(e.target.value)}
         >
@@ -471,7 +471,7 @@ function LinhaItem({
               <User className="h-4 w-4 shrink-0 text-muted-foreground" />
               <select
                 aria-label={`Responsável por ${item.titulo}`}
-                className={`${campoSelect} h-8 w-auto max-w-[14rem] ${
+                className={`${campoSelect} h-8 max-w-[14rem] ${
                   item.responsavel_id ? "" : "text-muted-foreground"
                 }`}
                 value={item.responsavel_id ?? ""}
@@ -614,7 +614,7 @@ function FormItem({
             <Label htmlFor="ck-situacao">Situação</Label>
             <select
               id="ck-situacao"
-              className={campoSelect}
+              className={`${campoSelect} w-full`}
               value={situacao}
               onChange={(e) => setSituacao(e.target.value as Situacao)}
             >
@@ -630,7 +630,7 @@ function FormItem({
             <Label htmlFor="ck-responsavel">Responsável</Label>
             <select
               id="ck-responsavel"
-              className={campoSelect}
+              className={`${campoSelect} w-full`}
               value={responsavel}
               onChange={(e) => setResponsavel(e.target.value)}
             >
