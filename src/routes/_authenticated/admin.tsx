@@ -4,6 +4,7 @@ import { usePapeis } from "@/hooks/use-papeis";
 import { Card } from "@/components/ui/card";
 import {
   Gauge,
+  ListChecks,
   MessageCircle,
   Plug,
   Users,
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 //   { to: "/admin/whatsapp", label: "WhatsApp", icone: MessageCircle, exato: false },
 const abas = [
   { to: "/admin", label: "Visão geral", icone: Gauge, exato: true },
+  { to: "/admin/checklist", label: "Checklist", icone: ListChecks, exato: false },
   { to: "/admin/integracoes", label: "Integrações", icone: Plug, exato: false },
   { to: "/admin/usuarios", label: "Usuários", icone: Users, exato: false },
 ] as const;
