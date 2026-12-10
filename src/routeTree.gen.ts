@@ -20,6 +20,7 @@ import { Route as AuthenticatedOrganizadorRouteImport } from './routes/_authenti
 import { Route as CheckoutOrderIdRouteImport } from './routes/checkout.$orderId'
 import { Route as EventosSlugRouteImport } from './routes/eventos.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminChecklistRouteImport } from './routes/_authenticated/admin.checklist'
 import { Route as AuthenticatedAdminIntegracoesRouteImport } from './routes/_authenticated/admin.integracoes'
 import { Route as AuthenticatedAdminUsuariosRouteImport } from './routes/_authenticated/admin.usuarios'
 import { Route as AuthenticatedAdminWhatsappRouteImport } from './routes/_authenticated/admin.whatsapp'
@@ -96,6 +97,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminChecklistRoute =
+  AuthenticatedAdminChecklistRouteImport.update({
+    id: '/checklist',
+    path: '/checklist',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminIntegracoesRoute =
   AuthenticatedAdminIntegracoesRouteImport.update({
     id: '/integracoes',
@@ -220,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/organizador': typeof AuthenticatedOrganizadorRouteWithChildren
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/eventos/$slug': typeof EventosSlugRoute
+  '/admin/checklist': typeof AuthenticatedAdminChecklistRoute
   '/admin/integracoes': typeof AuthenticatedAdminIntegracoesRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
@@ -249,6 +257,7 @@ export interface FileRoutesByTo {
   '/meus-ingressos': typeof AuthenticatedMeusIngressosRoute
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/eventos/$slug': typeof EventosSlugRoute
+  '/admin/checklist': typeof AuthenticatedAdminChecklistRoute
   '/admin/integracoes': typeof AuthenticatedAdminIntegracoesRoute
   '/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
@@ -282,6 +291,7 @@ export interface FileRoutesById {
   '/_authenticated/organizador': typeof AuthenticatedOrganizadorRouteWithChildren
   '/checkout/$orderId': typeof CheckoutOrderIdRoute
   '/eventos/$slug': typeof EventosSlugRoute
+  '/_authenticated/admin/checklist': typeof AuthenticatedAdminChecklistRoute
   '/_authenticated/admin/integracoes': typeof AuthenticatedAdminIntegracoesRoute
   '/_authenticated/admin/usuarios': typeof AuthenticatedAdminUsuariosRoute
   '/_authenticated/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
@@ -315,6 +325,7 @@ export interface FileRouteTypes {
     | '/organizador'
     | '/checkout/$orderId'
     | '/eventos/$slug'
+    | '/admin/checklist'
     | '/admin/integracoes'
     | '/admin/usuarios'
     | '/admin/whatsapp'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/meus-ingressos'
     | '/checkout/$orderId'
     | '/eventos/$slug'
+    | '/admin/checklist'
     | '/admin/integracoes'
     | '/admin/usuarios'
     | '/admin/whatsapp'
@@ -376,6 +388,7 @@ export interface FileRouteTypes {
     | '/_authenticated/organizador'
     | '/checkout/$orderId'
     | '/eventos/$slug'
+    | '/_authenticated/admin/checklist'
     | '/_authenticated/admin/integracoes'
     | '/_authenticated/admin/usuarios'
     | '/_authenticated/admin/whatsapp'
@@ -485,6 +498,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/checklist': {
+      id: '/_authenticated/admin/checklist'
+      path: '/checklist'
+      fullPath: '/admin/checklist'
+      preLoaderRoute: typeof AuthenticatedAdminChecklistRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/integracoes': {
@@ -624,6 +644,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminChecklistRoute: typeof AuthenticatedAdminChecklistRoute
   AuthenticatedAdminIntegracoesRoute: typeof AuthenticatedAdminIntegracoesRoute
   AuthenticatedAdminUsuariosRoute: typeof AuthenticatedAdminUsuariosRoute
   AuthenticatedAdminWhatsappRoute: typeof AuthenticatedAdminWhatsappRoute
@@ -631,6 +652,7 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminChecklistRoute: AuthenticatedAdminChecklistRoute,
   AuthenticatedAdminIntegracoesRoute: AuthenticatedAdminIntegracoesRoute,
   AuthenticatedAdminUsuariosRoute: AuthenticatedAdminUsuariosRoute,
   AuthenticatedAdminWhatsappRoute: AuthenticatedAdminWhatsappRoute,
