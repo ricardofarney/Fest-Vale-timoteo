@@ -32,7 +32,7 @@ referências a esse nome em alguns pontos do código (ver histórico abaixo).
 | Hospedagem | Vercel — **todo push na `main` dispara deploy automático** |
 | Domínio | https://www.festvaletimoteo.com.br |
 | Backend | Supabase (projeto `dwynfydbtkwwppwblkbu`) |
-| Pasta local | `C:\Users\ricar\Documents\fest-vale` |
+| Pasta local **oficial** | `D:\Adube Sistemas\Sistema de Eventos\Fest-Vale-timoteo` |
 
 Observações de infraestrutura:
 
@@ -43,10 +43,16 @@ Observações de infraestrutura:
 - `.env.production` é versionado de propósito (o `.gitignore` tem `!.env.production`).
   Contém apenas a URL do Supabase e a chave *publishable*, que são públicas.
   **Nenhum segredo real deve entrar aí.**
-- A pasta local guarda arquivos que **não** pertencem ao projeto
+- **Decisão do Ricardo em 10/12/2026: a pasta oficial é a de `D:`.** Existe uma
+  segunda cópia do repositório em `C:\Users\ricar\Documents\fest-vale`, que foi
+  usada de agosto até 10/12/2026 e **não deve mais ser usada** para trabalhar
+  nem para publicar. Ela guarda arquivos que não pertencem ao projeto
   (`fest-vale-codigo-fonte.zip`, `backup-gigstream-sync-260804.zip`,
-  `gigstream-sync_260804.backup`). Eles ficam fora do Git via
-  `.git/info/exclude` (local, não versionado), e não pelo `.gitignore`.
+  `gigstream-sync_260804.backup`), mantidos fora do Git por `.git/info/exclude`.
+- Com duas cópias no mesmo computador, **sempre `git fetch` antes de editar**.
+  Uma cópia parada parece estar "em dia" porque compara com uma referência
+  velha do GitHub — foi o que aconteceu com a de `D:` em 10/12 (estava cinco
+  commits atrás e não acusava atraso).
 
 ## 3. Stack
 
