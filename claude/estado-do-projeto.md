@@ -5,7 +5,13 @@ Cowork consiga retomar de onde parou. **Regra do projeto: ao finalizar uma
 tarefa, registrar aqui o que foi feito, como foi verificado e o que ficou
 pendente.**
 
-Última atualização: 05/08/2026 — último commit registrado: `a7fa209`.
+Última atualização: 10/12/2026 — último commit registrado: `a6b2b5c`.
+
+> **Aviso sobre este registro:** entre 05/08/2026 e 10/12/2026 o projeto recebeu
+> cerca de 188 commits (PDV Android, checklist do evento, carta de patrocínio,
+> pontos de venda, conferência de impressos, entre outros) que **não foram
+> registrados aqui**. O histórico da seção 5 cobre apenas agosto e a tarefa de
+> 10/12. Quem precisar do que aconteceu no meio: `git log`.
 
 ---
 
@@ -132,8 +138,92 @@ partir da versão mais recente do repositório (`git pull` antes), porque
 substituir o arquivo inteiro por uma cópia antiga apaga alterações já
 publicadas sem gerar conflito no Git.
 
+### 10/12/2026 — Valor do 3º e 4º lote: diagnóstico e SQL pronto (NÃO APLICADO)
+
+Pedido do Ricardo: "retire o valor do 3º e 4º lote do site, vamos definir esses
+valores depois".
+
+**Onde vivem esses valores:** no banco, não no código. A tabela é
+`ticket_batches`, do evento `32f8880a-45af-4aa2-9574-88645c95d945`
+(`fest-vale-timoteo-2027`). O `FEST.lotesExemplo` em `src/lib/fest.ts` só
+aparece quando não há evento publicado — não é o caso, então não precisa mexer
+nele. Mudança de dados não exige deploy: o site lê do banco e reflete na hora.
+
+**Como se esconde um valor:** o preço precisa ficar em zero. Em
+`src/routes/index.tsx:515-519`, `precoCents > 0` decide entre mostrar o valor e
+mostrar **"Valor a definir"**. A coluna `a_definir` **não** esconde o preço — ela
+marca o lote como "Em breve" e trava a venda (`src/lib/lotes.ts:10` e `:62`).
+
+**Estado ANTES (lotes não arquivados):**
+
+| lote | id | preço | a_definir | canal |
+| --- | --- | --- | --- | --- |
+| 1º lote | `7996c2e6` | R$ 25,00 | false | fisico |
+| 2º lote | `e2f47f34` | R$ 40,00 | **true** | fisico |
+| 3º lote | `ab278770` | R$ 45,00 | **true** | site |
+| 4º lote — portaria | `6323ff60` | R$ 50,00 | false | portaria |
+| Cortesia | `6c082e3f` | R$ 0,00 | false | fisico (oculto) |
+
+**SQL combinado com ele** (zerar preço nos dois e travar a venda do 4º, para que
+preço zero não vire ingresso grátis na portaria em 08/05/2027):
+
+```sql
+update ticket_batches
+   set price_cents = 0, a_definir = true
+ where id in ('ab278770-782d-491e-ba0e-66e1041b05ff',
+              '6323ff60-8f19-41ec-940e-8e61752c71a2');
+```
+
+**Não foi aplicado:** a escrita no banco de produção foi recusada pelo
+classificador de segurança do Claude Code. Caminhos: o Ricardo aplica pelo painel
+(organizador › evento › editar › "Tipos de ingresso e lotes", zerando o valor e
+marcando "a definir"), ou libera a permissão de `execute_sql` nas configurações.
+
+As travas do banco confirmam que `a_definir = true` impede venda nos dois canais:
+`order_items_trava_lote` levanta erro "O lote % ainda não está à venda", e
+`pdv_lotes_ativos` filtra por `not b.a_definir`.
+
+### 10/12/2026 — BUG EM PRODUÇÃO: seção "Ingressos" vazia para o público
+
+Achado durante a tarefa acima. **Quem não está logado não vê nenhum lote no
+site** — a grade da seção "Ingressos" fica com zero cards e sobra só o texto
+"A venda pelo site abre em breve".
+
+Causa: as políticas de RLS de `ticket_types` e `ticket_batches` chamam as funções
+`pode_gerenciar_evento()` e `pode_vender()`, e o papel `anon` **não tem permissão
+de execução** nelas:
+
+```
+pode_gerenciar_evento → postgres, authenticated, service_role   (falta anon)
+pode_vender           → postgres, authenticated, service_role   (falta anon)
+is_event_staff        → postgres, authenticated, service_role, anon  (tem)
+```
+
+Por isso a leitura de `events` funciona (usa `is_event_staff`) e a dos lotes
+retorna `401 permission denied for function pode_gerenciar_evento` — os dois
+erros 401 visíveis no console do site. Quem está logado vê os lotes
+normalmente, e é por isso que o problema passa despercebido pelo painel.
+
+Correção provável (migration aditiva, **não aplicada**, não foi pedida):
+
+```sql
+grant execute on function public.pode_gerenciar_evento(uuid) to anon;
+grant execute on function public.pode_vender(uuid) to anon;
+```
+
+Antes de aplicar, conferir se as duas funções são `security definer` e se não
+expõem nada além do booleano — a leitura em si continua restrita pelas políticas.
+
 ## 6. Pendências e pontos de atenção
 
+- **PENDENTE (10/12/2026): zerar o valor do 3º e 4º lote** — SQL pronto na
+  seção 5, esperando o Ricardo aplicar pelo painel ou liberar a permissão.
+- **BUG ABERTO (10/12/2026): seção "Ingressos" vazia para visitantes** — falta
+  `grant execute` em `pode_gerenciar_evento` e `pode_vender` para `anon`
+  (detalhes na seção 5).
+- **Não existe janela de horário de publicação neste projeto.** Perguntei ao
+  Ricardo em 10/12/2026 e ele autorizou aplicar na hora. Vale a regra do
+  `CLAUDE.md`: publicar só com aprovação explícita dele, tarefa por tarefa.
 - **Login com Google está desligado.** Para reativar: configurar o provedor no
   painel do Supabase e trocar `googleHabilitado` para `true` em `src/lib/fest.ts`.
 - `package-lock.json` está com a reescrita do npm 11 no working tree local, não
